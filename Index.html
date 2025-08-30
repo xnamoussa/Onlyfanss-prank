@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Petit prank (consenti) 😜</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; max-width: 600px }
+    video, canvas { width: 100%; max-width: 480px; border-radius: 12px }
+    button { padding: 12px 16px; border: 0; border-radius: 10px; cursor: pointer; margin-top: 12px }
+  </style>
+</head>
+<body>
+  <h1>🙈 Surprise !</h1>
+  <p>Je veux voir ton plus beau sourire. Autorise la caméra et clique pour prendre un selfie 💖</p>
+
+  <video id="video" playsinline autoplay></video>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <div>
+    <button id="start">Autoriser la caméra</button>
+    <button id="snap" style="display:none;">Prendre un selfie</button>
+    <a id="download" style="display:none;">Télécharger la photo</a>
+  </div>
+
+  <script>
+    const startBtn = document.getElementById('start');
+    const snapBtn = document.getElementById('snap');
+    const dl = document.getElementById('download');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+
+    startBtn.onclick = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        startBtn.style.display = 'none';
+        snapBtn.style.display = 'inline-block';
+      } catch (e) {
+        alert("Caméra refusée ou indisponible 🙃");
+      }
+    };
+
+    snapBtn.onclick = () => {
+      const w = video.videoWidth, h = video.videoHeight;
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, w, h);
+      const data = canvas.toDataURL('image/png');
+      dl.href = data;
+      dl.download = 'selfie.png';
+      dl.textContent = 'Télécharger la photo';
+      dl.style.display = 'inline-block';
+      alert("Selfie prêt ! Clique sur ‘Télécharger la photo’ 📸");
+    };
+  </script>
+</body>
+</html>
